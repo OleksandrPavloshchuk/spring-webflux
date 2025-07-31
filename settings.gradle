@@ -1,3 +1,5 @@
 rootProject.name = 'spring-webflux'
 
 include 'server'
+include 'common'
+include 'client'
