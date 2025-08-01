@@ -1,7 +1,7 @@
 package tutorial.server;
 
-import lombok.AllArgsConstructor;
-import lombok.extern.java.Log;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -12,23 +12,20 @@ import tutorial.domain.Employee;
 
 @RestController
 @RequestMapping("/employee")
-@AllArgsConstructor
-@Log
+@RequiredArgsConstructor
 public class EmployeeController {
 
     private final EmployeeRepository employeeRepository;
 
     @GetMapping("/")
     public Flux<Employee> getAll() {
-        log.info("Getting all employees");
-        return Flux.fromIterable(employeeRepository.findAll());
+        return employeeRepository.findAll();
     }
 
     @GetMapping("/{id}")
-    public Mono<Employee> getById(@PathVariable int id) {
-        log.info("Getting employee by id: " + id);
+    public Mono<ResponseEntity<Employee>> getById(@PathVariable int id) {
         return employeeRepository.findById(id)
-                .map(Mono::just)
-                .orElse(Mono.empty());
+                .map(ResponseEntity::ok)
+                .defaultIfEmpty(ResponseEntity.notFound().build());
     }
 }

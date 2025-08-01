@@ -1,10 +1,11 @@
 package tutorial.server;
 
 import org.springframework.stereotype.Repository;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 import tutorial.domain.Employee;
 
 import java.util.List;
-import java.util.Optional;
 
 @Repository
 public class InMemoryEmployeeRepository implements EmployeeRepository {
@@ -20,15 +21,17 @@ public class InMemoryEmployeeRepository implements EmployeeRepository {
     }
 
     @Override
-    public List<Employee> findAll() {
-        return employees;
+    public Flux<Employee> findAll() {
+        return Flux.fromIterable(employees);
     }
 
     @Override
-    public Optional<Employee> findById(int id) {
+    public Mono<Employee> findById(int id) {
         return employees.stream()
                 .filter(employee -> employee.getId() == id)
-                .findFirst();
+                .findFirst()
+                .map(Mono::just)
+                .orElseGet(Mono::empty);
     }
 
 }
