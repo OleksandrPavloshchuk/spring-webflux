@@ -12,13 +12,14 @@ java {
 }
 
 repositories {
+	mavenLocal()
 	mavenCentral()
 	maven { url "https://repo.spring.io/milestone" }
 	maven { url "https://repo.spring.io/snapshot" }
 }
 
 springBoot {
-	mainClass = "tutorial.Application"
+	mainClass = "tutorial.server.Application"
 }
 
 dependencies {
