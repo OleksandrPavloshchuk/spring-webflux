@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+option java_package = "tutorial.proto";
+option java_multiple_files = true;
+
+package tutorial;
+
+service EmployeeService {
+  rpc GetById(EmployeeIdRequest) returns (EmployeeResponse);
+}
+
+message EmployeeIdRequest {
+  int32 id = 1;
+}
+
+message EmployeeResponse {
+  int32 id = 1;
+  string name = 2;
+}

@@ -13,6 +13,7 @@ repositories {
 
 dependencies {
 	implementation project(':common')
+	implementation 'net.devh:grpc-server-spring-boot-starter:2.14.0.RELEASE'
 	implementation 'org.springframework.boot:spring-boot-starter-webflux'
 	implementation 'org.projectlombok:lombok:1.18.30'
 }
