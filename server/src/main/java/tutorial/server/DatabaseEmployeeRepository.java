@@ -29,7 +29,7 @@ public class DatabaseEmployeeRepository implements EmployeeRepository {
                 .one();
     }
 
-    private Employee createFromRow(Row row) {
+    private static Employee createFromRow(Row row) {
         return Employee.builder()
                 .id(row.get("id", Integer.class))
                 .name(row.get("name", String.class))

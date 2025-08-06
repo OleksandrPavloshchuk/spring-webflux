@@ -3,9 +3,7 @@ package tutorial.server;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 import net.devh.boot.grpc.server.service.GrpcService;
-import tutorial.proto.EmployeeIdRequest;
-import tutorial.proto.EmployeeResponse;
-import tutorial.proto.EmployeeServiceGrpc;
+import tutorial.proto.*;
 
 @GrpcService
 @RequiredArgsConstructor
@@ -23,14 +21,27 @@ public class EmployeeGrpcService extends EmployeeServiceGrpc.EmployeeServiceImpl
                         .setId(r.getId())
                         .setName(r.getName())
                         .build())
-                .defaultIfEmpty(EmployeeResponse.getDefaultInstance())
                 .subscribe(
                         response ->  {
                             responseObserver.onNext(response);
                             responseObserver.onCompleted();
-                        },
-                        error -> responseObserver.onError(error)
+                        },responseObserver::onError
                 );
+    }
 
+    @Override
+    public void getAll(
+            Empty empty,
+            StreamObserver<EmployeeResponse> responseObserver
+    ) {
+        repository.findAll()
+                .map(r -> EmployeeResponse.newBuilder()
+                        .setId(r.getId())
+                        .setName(r.getName())
+                        .build())
+                .doOnNext(responseObserver::onNext)
+                .doOnComplete(responseObserver::onCompleted)
+                .doOnError(responseObserver::onError)
+                .subscribe();
     }
 }

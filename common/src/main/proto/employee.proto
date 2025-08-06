@@ -7,6 +7,11 @@ package tutorial;
 
 service EmployeeService {
   rpc GetById(EmployeeIdRequest) returns (EmployeeResponse);
+  rpc GetAll(Empty) returns (stream EmployeeResponse);
+}
+
+message Empty {
+
 }
 
 message EmployeeIdRequest {
