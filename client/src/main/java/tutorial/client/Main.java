@@ -18,7 +18,7 @@ import java.util.concurrent.CountDownLatch;
 public class Main {
 
     public static void main(String[] args) throws InterruptedException {
-        runGrpcById(2);
+        runGrpcById(11);
         runGrpcAll();
         runRest();
     }

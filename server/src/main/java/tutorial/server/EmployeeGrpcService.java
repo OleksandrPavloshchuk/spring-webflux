@@ -1,8 +1,11 @@
 package tutorial.server;
 
+import io.grpc.Status;
+import io.grpc.StatusRuntimeException;
 import io.grpc.stub.StreamObserver;
 import lombok.RequiredArgsConstructor;
 import net.devh.boot.grpc.server.service.GrpcService;
+import reactor.core.publisher.Mono;
 import tutorial.proto.*;
 
 @GrpcService
@@ -21,6 +24,7 @@ public class EmployeeGrpcService extends EmployeeServiceGrpc.EmployeeServiceImpl
                         .setId(r.getId())
                         .setName(r.getName())
                         .build())
+                .switchIfEmpty(Mono.error(new StatusRuntimeException(Status.NOT_FOUND)))
                 .subscribe(
                         response ->  {
                             responseObserver.onNext(response);
