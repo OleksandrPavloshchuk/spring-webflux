@@ -1,59 +1,72 @@
 package tutorial.server;
 
-import org.springframework.boot.test.autoconfigure.web.reactive.WebFluxTest;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.http.HttpStatus;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
+import reactor.test.StepVerifier;
+import tutorial.domain.Employee;
 
-// @WebFluxTest(EmployeeController.class)
+import java.util.ArrayList;
+import java.util.List;
+
+import static org.mockito.ArgumentMatchers.anyInt;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
 public class EmployeeControllerUnitTest {
 
-    /*
-    @Autowired
-    private WebTestClient client;
-
-    @MockBean
+    @Mock
     private EmployeeRepository employeeRepository;
+
+    @InjectMocks
+    private EmployeeController employeeController;
 
     @Test
     public void getAll() {
         final int COUNT = 5;
-        doReturn(Flux.fromIterable(createEmployees(COUNT))).when(employeeRepository).findAll();
-        client.get()
-                .uri("/employee/")
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody(Employee[].class)
-                .value(value -> {
-                    Assertions.assertEquals(COUNT, value.length);
-                    for (int i=0; i<value.length; i++) {
-                        Employee employee = value[i];
-                        Assertions.assertEquals(i, employee.getId());
-                        Assertions.assertEquals("name" +i, employee.getName());
-                    }
-                });
+        when(employeeRepository.findAll())
+                .thenReturn(Flux.fromIterable(createEmployees(COUNT)));
+
+        StepVerifier.create(employeeController.getAll())
+                .expectNextMatches(employee -> employeeMatches(employee, 0, "name0"))
+                .expectNextMatches(employee -> employeeMatches(employee, 1, "name1"))
+                .expectNextMatches(employee -> employeeMatches(employee, 2, "name2"))
+                .expectNextMatches(employee -> employeeMatches(employee, 3, "name3"))
+                .expectNextMatches(employee -> employeeMatches(employee, 4, "name4"))
+                .verifyComplete();
     }
 
     @Test
     public void getById_found() {
         final int ID = 100;
         final String NAME = "someone";
-        doReturn(Mono.just(Employee.builder().id(ID).name(NAME).build())).when(employeeRepository).findById(ID);
-        client.get()
-                .uri("/employee/{id}", ID)
-                .exchange()
-                .expectStatus().isOk()
-                .expectBody(Employee.class)
-                .value(value -> {
-                    Assertions.assertEquals(ID, value.getId());
-                    Assertions.assertEquals(NAME, value.getName());
-                });
+        when(employeeRepository.findById(ID))
+                .thenReturn(Mono.just(Employee.builder().id(ID).name(NAME).build()));
+        StepVerifier.create(employeeController.getById(ID))
+                .expectNextMatches(entity ->
+                        entity.getStatusCode() == HttpStatus.OK
+                        && employeeMatches(entity.getBody(), ID, NAME)
+                )
+                .verifyComplete();
     }
 
     @Test
     public void getById_notFound() {
-        doReturn(Mono.empty()).when(employeeRepository).findById(anyInt());
-        client.get()
-                .uri("/employee/{id}", 100)
-                .exchange()
-                .expectStatus().isNotFound();
+        when(employeeRepository.findById(anyInt())).thenReturn(Mono.empty());
+        StepVerifier.create(employeeController.getById(100))
+                .expectNextMatches(entity ->
+                        entity.getStatusCode() == HttpStatus.NOT_FOUND
+                                && entity.getBody() == null)
+                .verifyComplete();
+    }
+
+    private static boolean employeeMatches(Employee employee, int id, String name) {
+        return employee != null && employee.getId() == id && employee.getName().equals(name);
     }
 
     private static List<Employee> createEmployees(int count) {
@@ -63,6 +76,5 @@ public class EmployeeControllerUnitTest {
         }
         return employees;
     }
-     */
 
 }

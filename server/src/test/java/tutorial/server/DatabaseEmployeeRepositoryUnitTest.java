@@ -19,8 +19,7 @@ import java.util.function.BiFunction;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.doReturn;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class DatabaseEmployeeRepositoryUnitTest {
@@ -39,18 +38,18 @@ public class DatabaseEmployeeRepositoryUnitTest {
     @BeforeEach
     public void setUp() {
         repository = new DatabaseEmployeeRepository(databaseClient);
-        doReturn(executeSpec).when(databaseClient).sql(anyString());
-        doReturn(fetchSpec).when(executeSpec).map(any(BiFunction.class));
+        when(databaseClient.sql(anyString()))
+                .thenReturn(executeSpec);
+        when(executeSpec.map(any(BiFunction.class))).thenReturn(fetchSpec);
     }
 
     @Test
     public void getAll() {
-        doReturn(Flux.fromIterable(List.of(
-                Employee.builder().id(1).name("name 1").build(),
-                Employee.builder().id(2).name("name 2").build()
-        )))
-                .when(fetchSpec)
-                .all();
+        when(fetchSpec.all()).thenReturn(
+                Flux.fromIterable(List.of(
+                        Employee.builder().id(1).name("name 1").build(),
+                        Employee.builder().id(2).name("name 2").build()
+                )));
         StepVerifier.create(repository.findAll())
                 .expectNextMatches(employee ->
                         employee.getId() == 1 && employee.getName().equals("name 1"))
@@ -61,12 +60,12 @@ public class DatabaseEmployeeRepositoryUnitTest {
 
     @Test
     public void getById_found() {
-        doReturn(Mono.just(
-                Employee.builder().id(101).name("real user").build()
-        ))
-                .when(fetchSpec)
-                .one();
-        doReturn(executeSpec).when(executeSpec).bind(anyString(), any(Object.class));
+        when(fetchSpec.one())
+                .thenReturn(Mono.just(
+                        Employee.builder().id(101).name("real user").build()
+                ));
+        when(executeSpec.bind(anyString(), any(Object.class)))
+                .thenReturn(executeSpec);
         StepVerifier.create(repository.findById(101))
                 .expectNextMatches(employee ->
                         employee.getId() == 101 && employee.getName().equals("real user"))
@@ -80,10 +79,10 @@ public class DatabaseEmployeeRepositoryUnitTest {
 
     @Test
     public void getById_notFound() {
-        doReturn(Mono.empty())
-                .when(fetchSpec)
-                .one();
-        doReturn(executeSpec).when(executeSpec).bind(anyString(), any(Object.class));
+        when(fetchSpec.one())
+                .thenReturn(Mono.empty());
+        when(executeSpec.bind(anyString(), any(Object.class)))
+                .thenReturn(executeSpec);
         StepVerifier.create(repository.findById(42))
                 .verifyComplete();
         final ArgumentCaptor<String> nameCaptor = ArgumentCaptor.forClass(String.class);

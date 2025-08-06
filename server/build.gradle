@@ -29,7 +29,16 @@ dependencies {
 
 test {
 	useJUnitPlatform()
+
+	// Паралельний запуск в окремих процесах
+	maxParallelForks = Runtime.runtime.availableProcessors().intdiv(2) ?: 1
+
+	// Вимкни детальний лог для ще більшої швидкості (якщо не потрібен)
+	testLogging {
+		events "failed"
+	}
 }
+
 
 springBoot {
 	mainClass = "tutorial.server.Application"

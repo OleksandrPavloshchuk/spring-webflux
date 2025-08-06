@@ -1,6 +1,5 @@
 package tutorial.client;
 
-import io.grpc.ManagedChannel;
 import io.grpc.ManagedChannelBuilder;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.MediaType;
@@ -18,17 +17,14 @@ import java.util.concurrent.CountDownLatch;
 public class Main {
 
     public static void main(String[] args) throws InterruptedException {
-        runGrpcById(11);
+        runGrpcById(3);
+        runGrpcById(1);
         runGrpcAll();
         runRest();
     }
 
     private static void runGrpcById(int id) {
-        final ManagedChannel channel = ManagedChannelBuilder
-                .forAddress("localhost", 9090)
-                .usePlaintext()
-                .build();
-        final EmployeeServiceGrpc.EmployeeServiceBlockingStub stub = EmployeeServiceGrpc.newBlockingStub(channel);
+        final EmployeeServiceGrpc.EmployeeServiceBlockingStub stub = getEmployeeServiceBlockingStub();
         final EmployeeResponse response = stub.getById(
                 EmployeeIdRequest.newBuilder()
                         .setId(id)
@@ -38,11 +34,7 @@ public class Main {
     }
 
     private static void runGrpcAll() {
-        final ManagedChannel channel = ManagedChannelBuilder
-                .forAddress("localhost", 9090)
-                .usePlaintext()
-                .build();
-        final EmployeeServiceGrpc.EmployeeServiceBlockingStub stub = EmployeeServiceGrpc.newBlockingStub(channel);
+        final EmployeeServiceGrpc.EmployeeServiceBlockingStub stub = getEmployeeServiceBlockingStub();
         final Iterator<EmployeeResponse> response = stub.getAll(Empty.newBuilder().build());
         log.info("=== GRPC (all):");
         while (response.hasNext()) {
@@ -77,7 +69,16 @@ public class Main {
     }
 
     private static void logEmployee(Employee employee) {
-        log.info("> " + employee);
+        log.info("> {}", employee);
     }
+
+    private static EmployeeServiceGrpc.EmployeeServiceBlockingStub getEmployeeServiceBlockingStub() {
+        return EmployeeServiceGrpc.newBlockingStub(ManagedChannelBuilder
+                .forAddress("localhost", 9090)
+                .usePlaintext()
+                .build());
+    }
+
+
 
 }

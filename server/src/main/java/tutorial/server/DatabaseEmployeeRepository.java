@@ -8,8 +8,8 @@ import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 import tutorial.domain.Employee;
 
-@Repository
 @RequiredArgsConstructor
+@Repository
 public class DatabaseEmployeeRepository implements EmployeeRepository {
 
     private final DatabaseClient databaseClient;
