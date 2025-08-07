@@ -39,11 +39,21 @@ test {
 	}
 }
 
-
 springBoot {
 	mainClass = "tutorial.server.Application"
 }
 
 bootJar {
 	archiveFileName = 'server-0.0.0.jar'
+}
+
+def activeProfile = System.getenv('SPRING_PROFILES_ACTIVE') ?: 'dev'
+
+task buildDocker(type: Exec) {
+	onlyIf { activeProfile == 'docker' }
+	commandLine 'docker', 'build', '-t', "spring-webflux:latest", '.'
+}
+
+tasks.named('build') {
+	dependsOn tasks.named('buildDocker')
 }

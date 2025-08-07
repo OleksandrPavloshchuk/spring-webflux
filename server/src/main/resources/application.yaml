@@ -5,15 +5,3 @@ server:
 grpc:
   server:
     port: 9090
-
-spring:
-  r2dbc:
-#    url: r2dbc:mariadb://localhost:3306/employees
-    url: r2dbc:mariadb://mariadb:3306/employees
-    username: root
-    password: rootpasswd
-
-  mail:
-    port: 1025
-#    host: localhost
-    host: maildev

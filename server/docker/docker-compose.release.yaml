@@ -21,7 +21,7 @@ services:
 
   spring-webflux:
     build:
-      context: ../server
+      context: ..
     ports:
       - "8081:8081"
     depends_on:
@@ -30,3 +30,7 @@ services:
 
 volumes:
   mariadb_data:
+
+networks:
+  tutorial-net:
+    driver: bridge
