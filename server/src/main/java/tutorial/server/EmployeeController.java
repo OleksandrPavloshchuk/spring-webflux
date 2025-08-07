@@ -14,6 +14,7 @@ import tutorial.domain.Employee;
 @RequestMapping("/employee")
 @RequiredArgsConstructor
 public class EmployeeController {
+
     private final EmployeeRepository employeeRepository;
 
     @GetMapping("/")

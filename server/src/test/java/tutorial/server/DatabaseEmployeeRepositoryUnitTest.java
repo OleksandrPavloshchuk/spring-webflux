@@ -33,11 +33,14 @@ public class DatabaseEmployeeRepositoryUnitTest {
     @Mock
     private RowsFetchSpec<Employee> fetchSpec;
 
+    @Mock
+    private EmployeeMailSender employeeMailSender;
+
     private DatabaseEmployeeRepository repository;
 
     @BeforeEach
     public void setUp() {
-        repository = new DatabaseEmployeeRepository(databaseClient);
+        repository = new DatabaseEmployeeRepository(databaseClient, employeeMailSender);
         when(databaseClient.sql(anyString()))
                 .thenReturn(executeSpec);
         when(executeSpec.map(any(BiFunction.class))).thenReturn(fetchSpec);
@@ -56,6 +59,7 @@ public class DatabaseEmployeeRepositoryUnitTest {
                 .expectNextMatches(employee ->
                         employee.getId() == 2 && employee.getName().equals("name 2"))
                 .verifyComplete();
+        verify(employeeMailSender).sendAll(any());
     }
 
     @Test
@@ -75,6 +79,7 @@ public class DatabaseEmployeeRepositoryUnitTest {
         verify(executeSpec).bind(nameCaptor.capture(), valueCaptor.capture());
         Assertions.assertEquals("id", nameCaptor.getValue());
         Assertions.assertEquals(101, valueCaptor.getValue());
+        verify(employeeMailSender).sendById(any());
     }
 
     @Test

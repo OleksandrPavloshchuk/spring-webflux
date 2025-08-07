@@ -22,7 +22,12 @@ springBoot {
 	mainClass = "tutorial.server.Application"
 }
 
+bootJar {
+	archiveFileName = 'server-0.0.0.jar'
+}
+
 dependencies {
+	implementation 'org.springframework.boot:spring-boot-starter'
 }
 
 test {
