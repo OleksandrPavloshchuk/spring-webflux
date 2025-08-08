@@ -1,3 +1,3 @@
 #!/bin/bash
 
-docker build -t spring-webflux:latest .
+docker build -t oleksandrpavloshchuk/spring-webflux:latest .

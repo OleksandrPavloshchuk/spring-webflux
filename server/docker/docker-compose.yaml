@@ -25,7 +25,7 @@ services:
       - tutorial-net
 
   spring-webflux:
-    image: spring-webflux:latest
+    image: oleksandrpavloshchuk/spring-webflux:latest
     ports:
       - "8081:8081"
       - "9090:9090"

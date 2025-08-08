@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: spring-webflux
+  namespace: tutorial
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: spring-webflux
+  template:
+    metadata:
+      labels:
+        app: spring-webflux
+    spec:
+      containers:
+        - name: spring-webflux
+          image: oleksandrpavloshchuk/spring-webflux:latest  # дивись мої попередні поради щодо образу!
+          ports:
+            - containerPort: 8081
+            - containerPort: 9090
+          env:
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:mariadb://mariadb:3306/employees
+            - name: SPRING_DATASOURCE_USERNAME
+              value: root
+            - name: SPRING_DATASOURCE_PASSWORD
+              value: rootpasswd
+            - name: SPRING_MAIL_HOST
+              value: maildev
+            - name: SPRING_MAIL_PORT
+              value: "1025"
