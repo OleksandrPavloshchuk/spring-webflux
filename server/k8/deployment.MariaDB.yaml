@@ -17,6 +17,8 @@ spec:
         - name: mariadb
           image: mariadb:latest
           env:
+            - name: MARIADB_ROOT_PASSWORD
+              value: "rootpasswd"
             - name: MYSQL_DATABASE
               value: "employees"
           ports:
@@ -24,9 +26,6 @@ spec:
           volumeMounts:
             - name: mariadb-storage
               mountPath: /var/lib/mysql
-            - name: mariadb-secret-volume
-              mountPath: /etc/secrets/mariadb
-              readOnly: true
           readinessProbe:
             tcpSocket:
               port: 3306
@@ -36,9 +35,3 @@ spec:
         - name: mariadb-storage
           persistentVolumeClaim:
             claimName: mariadb-pvc
-        - name: mariadb-secret-volume
-          secret:
-            secretName: mariadb-secret
-            items:
-              - key: mysql-root-password
-                path: mysql-root-password

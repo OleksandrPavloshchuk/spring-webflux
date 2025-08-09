@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: spring-webflux-http-ingress
+  namespace: tutorial
+spec:
+  rules:
+    - host: myapp.local
+      http:
+        paths:
+          - path: /employee
+            pathType: Prefix
+            backend:
+              service:
+                name: spring-webflux
+                port:
+                  number: 8081
