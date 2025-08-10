@@ -18,18 +18,18 @@ import static org.mockito.ArgumentMatchers.anyInt;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class EmployeeControllerUnitTest {
+public class EmployeeHttpControllerUnitTest {
 
     @Mock
-    private EmployeeRepository employeeRepository;
+    private EmployeeService employeeService;
 
     @InjectMocks
-    private EmployeeController employeeController;
+    private EmployeeHttpController employeeController;
 
     @Test
     public void getAll() {
         final int COUNT = 5;
-        when(employeeRepository.findAll())
+        when(employeeService.findAll())
                 .thenReturn(Flux.fromIterable(createEmployees(COUNT)));
 
         StepVerifier.create(employeeController.getAll())
@@ -45,7 +45,7 @@ public class EmployeeControllerUnitTest {
     public void getById_found() {
         final int ID = 100;
         final String NAME = "someone";
-        when(employeeRepository.findById(ID))
+        when(employeeService.findById(ID))
                 .thenReturn(Mono.just(Employee.builder().id(ID).name(NAME).build()));
         StepVerifier.create(employeeController.getById(ID))
                 .expectNextMatches(entity ->
@@ -57,7 +57,7 @@ public class EmployeeControllerUnitTest {
 
     @Test
     public void getById_notFound() {
-        when(employeeRepository.findById(anyInt())).thenReturn(Mono.empty());
+        when(employeeService.findById(anyInt())).thenReturn(Mono.empty());
         StepVerifier.create(employeeController.getById(100))
                 .expectNextMatches(entity ->
                         entity.getStatusCode() == HttpStatus.NOT_FOUND

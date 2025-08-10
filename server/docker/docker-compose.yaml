@@ -24,13 +24,13 @@ services:
     networks:
       - tutorial-net
 
-  spring-webflux:
-    image: oleksandrpavloshchuk/spring-webflux:latest
-    ports:
-      - "8081:8081"
-      - "9090:9090"
-    networks:
-      - tutorial-net
+  #spring-webflux:
+  #  image: oleksandrpavloshchuk/spring-webflux:latest
+  #  ports:
+  #    - "8081:8081"
+  #    - "9090:9090"
+  #  networks:
+  #    - tutorial-net
 
 volumes:
   mariadb_data:

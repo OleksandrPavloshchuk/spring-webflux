@@ -13,25 +13,20 @@ import tutorial.domain.Employee;
 public class DatabaseEmployeeRepository implements EmployeeRepository {
 
     private final DatabaseClient databaseClient;
-    private final EmployeeMailSender employeeMailSender;
 
     @Override
     public Flux<Employee> findAll() {
-        final Flux<Employee> result = databaseClient.sql("SELECT id, name FROM employee")
+        return databaseClient.sql("SELECT id, name FROM employee")
                 .map((row, metadata) -> createFromRow(row))
                 .all();
-        employeeMailSender.sendAll(result);
-        return result;
     }
 
     @Override
     public Mono<Employee> findById(int id) {
-        final Mono<Employee> result = databaseClient.sql("SELECT id, name FROM employee WHERE id=:id")
+        return databaseClient.sql("SELECT id, name FROM employee WHERE id=:id")
                 .bind("id", id)
                 .map((row, metadata) -> createFromRow(row))
                 .one();
-        employeeMailSender.sendById(result);
-        return result;
     }
 
     private static Employee createFromRow(Row row) {
@@ -40,6 +35,5 @@ public class DatabaseEmployeeRepository implements EmployeeRepository {
                 .name(row.get("name", String.class))
                 .build();
     }
-
 
 }

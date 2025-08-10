@@ -10,20 +10,17 @@ import tutorial.proto.*;
 
 @GrpcService
 @RequiredArgsConstructor
-public class EmployeeGrpcService extends EmployeeServiceGrpc.EmployeeServiceImplBase {
+public class EmployeeGrpcController extends EmployeeServiceGrpc.EmployeeServiceImplBase {
 
-    private final EmployeeRepository repository;
+    private final EmployeeService service;
 
     @Override
     public void getById(
             EmployeeIdRequest request,
             StreamObserver<EmployeeResponse> responseObserver) {
 
-        repository.findById(request.getId())
-                .map(r -> EmployeeResponse.newBuilder()
-                        .setId(r.getId())
-                        .setName(r.getName())
-                        .build())
+        service.findById(request.getId())
+                .map(EmployeeGrpcController::buildEmployeeResponse)
                 .switchIfEmpty(Mono.error(new StatusRuntimeException(Status.NOT_FOUND)))
                 .subscribe(
                         response ->  {
@@ -38,14 +35,18 @@ public class EmployeeGrpcService extends EmployeeServiceGrpc.EmployeeServiceImpl
             Empty empty,
             StreamObserver<EmployeeResponse> responseObserver
     ) {
-        repository.findAll()
-                .map(r -> EmployeeResponse.newBuilder()
-                        .setId(r.getId())
-                        .setName(r.getName())
-                        .build())
+        service.findAll()
+                .map(EmployeeGrpcController::buildEmployeeResponse)
                 .doOnNext(responseObserver::onNext)
                 .doOnComplete(responseObserver::onCompleted)
                 .doOnError(responseObserver::onError)
                 .subscribe();
+    }
+
+    private static EmployeeResponse buildEmployeeResponse(tutorial.domain.Employee employee) {
+        return EmployeeResponse.newBuilder()
+                .setId(employee.getId())
+                .setName(employee.getName())
+                .build();
     }
 }

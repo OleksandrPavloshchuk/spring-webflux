@@ -23,19 +23,19 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-public class EmployeeGrpcServiceUnitTest {
+public class EmployeeGrpcControllerUnitTest {
 
     @Mock
-    private EmployeeRepository employeeRepository;
+    private EmployeeService employeeService;
 
     @Mock
     private StreamObserver<EmployeeResponse> streamResponseObserver;
 
-    private EmployeeGrpcService service;
+    private EmployeeGrpcController service;
 
     @BeforeEach
     public void setUp() {
-        service = new EmployeeGrpcService(employeeRepository);
+        service = new EmployeeGrpcController(employeeService);
     }
 
     @Test
@@ -43,7 +43,7 @@ public class EmployeeGrpcServiceUnitTest {
         doReturn(Flux.fromIterable(List.of(
                 new Employee(1, "name 1"),
                 new Employee(2, "name 2")
-        ))).when(employeeRepository).findAll();
+        ))).when(employeeService).findAll();
         service.getAll(Empty.newBuilder().build(), streamResponseObserver);
         ArgumentCaptor<EmployeeResponse> captor = ArgumentCaptor.forClass(EmployeeResponse.class);
         verify(streamResponseObserver, times(2)).onNext(captor.capture());
@@ -62,7 +62,7 @@ public class EmployeeGrpcServiceUnitTest {
     @Test
     public void getAll_error() {
         doReturn(Flux.error(new RuntimeException("DB failed")))
-                .when(employeeRepository).findAll();
+                .when(employeeService).findAll();
         service.getAll(Empty.getDefaultInstance(), streamResponseObserver);
         verify(streamResponseObserver).onError(any(Throwable.class));
         verify(streamResponseObserver, never()).onCompleted();
@@ -71,7 +71,7 @@ public class EmployeeGrpcServiceUnitTest {
     @Test
     public void getById_OK() {
         doReturn(Mono.just(new Employee(42, "name")))
-                .when(employeeRepository)
+                .when(employeeService)
                 .findById(42);
         service.getById( EmployeeIdRequest.newBuilder().setId(42).build(), streamResponseObserver);
         verify(streamResponseObserver).onNext(any());
@@ -82,7 +82,7 @@ public class EmployeeGrpcServiceUnitTest {
     @Test
     public void getById_notFound() {
         doReturn(Mono.empty())
-                .when(employeeRepository)
+                .when(employeeService)
                 .findById(1);
         service.getById( EmployeeIdRequest.newBuilder().setId(1).build(), streamResponseObserver);
         verify(streamResponseObserver, never()).onNext(any());

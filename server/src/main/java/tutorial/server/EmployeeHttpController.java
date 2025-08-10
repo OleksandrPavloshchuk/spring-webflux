@@ -13,18 +13,18 @@ import tutorial.domain.Employee;
 @RestController
 @RequestMapping("/employee")
 @RequiredArgsConstructor
-public class EmployeeController {
+public class EmployeeHttpController {
 
-    private final EmployeeRepository employeeRepository;
+    private final EmployeeService employeeService;
 
     @GetMapping("/")
     public Flux<Employee> getAll() {
-        return employeeRepository.findAll();
+        return employeeService.findAll();
     }
 
     @GetMapping("/{id}")
     public Mono<ResponseEntity<Employee>> getById(@PathVariable int id) {
-        return employeeRepository.findById(id)
+        return employeeService.findById(id)
                 .map(ResponseEntity::ok)
                 .defaultIfEmpty(ResponseEntity.notFound().build());
     }
